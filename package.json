@@ -1,0 +1,34 @@
+{
+  "name": "tidemusic",
+  "version": "2.4.01",
+  "private": true,
+  "description": "听潮 Tide Music — a sea-blue dual-source music player with a local taste agent",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capgo/capacitor-media-session": "^8.1.12",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/noto-sans-sc": "^5.3.2",
+    "@neteasecloudmusicapienhanced/api": "^4.42.0",
+    "@yakult-green-tea/qq-music-api": "^3.3.9",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "lucide-react": "^1.94.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^40.10.6",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.4"
+  }
+}

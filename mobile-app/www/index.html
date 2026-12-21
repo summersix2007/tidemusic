@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#d7effc" />
+  <title>听潮 TideMusic · 正在启动</title>
+  <style>
+    :root { font-family: 'Segoe UI', 'Microsoft YaHei UI', sans-serif; color: #0a3148; background: #d7effc; }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 28px 22px calc(28px + env(safe-area-inset-bottom)); background: radial-gradient(95% 45% at 100% 0%, rgba(99,198,244,.55), transparent 62%), radial-gradient(80% 40% at 0% 90%, rgba(142,226,245,.55), transparent 62%), linear-gradient(165deg, #e5f5ff 0%, #c7e8fb 100%); -webkit-tap-highlight-color: transparent; }
+    main { width: min(100%, 430px); text-align: center; }
+    .logo { width: 92px; height: 92px; margin: 0 auto 18px; border-radius: 27px; box-shadow: 0 18px 40px rgba(5,103,145,.25); animation: float 3.4s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+    .brand { margin: 0; font-size: 27px; letter-spacing: .08em; font-weight: 800; }
+    .sub { margin: 7px 0 0; color: #4f7a92; font-size: 8.5px; letter-spacing: .24em; }
+    .eyebrow { margin: 44px 0 0; color: #0b8ab3; font-size: 9.5px; letter-spacing: .19em; font-weight: 700; }
+    h1 { margin: 10px 0 8px; font-size: 30px; line-height: 1.2; letter-spacing: -.035em; font-weight: 800; }
+    .lead { margin: 0 auto; max-width: 290px; color: #4f7a92; font-size: 12px; line-height: 1.7; }
+    .bar { width: 100%; height: 5px; margin-top: 28px; overflow: hidden; border-radius: 99px; background: rgba(0,67,93,.1); }
+    .bar i { display: block; width: 36%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #51c7f1, #076a8d); animation: slide 1.45s ease-in-out infinite; }
+    @keyframes slide { 0% { transform: translateX(-110%) } 100% { transform: translateX(290%) } }
+    .status { min-height: 20px; margin: 12px 0 0; color: #285d77; font-size: 11px; }
+    .dots { display: inline-flex; gap: 4px; align-items: center; margin-left: 5px; }
+    .dots i { width: 3px; height: 3px; border-radius: 50%; background: #0b8ab3; animation: pulse 1.2s ease-in-out infinite; }
+    .dots i:nth-child(2) { animation-delay: .18s; } .dots i:nth-child(3) { animation-delay: .36s; }
+    @keyframes pulse { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+    .note { margin-top: 26px; color: #6a8da1; font-size: 9.5px; line-height: 1.65; }
+    .error { display: none; margin-top: 22px; padding: 15px 14px; border: 1px solid rgba(158, 68, 76, .23); border-radius: 17px; background: rgba(255, 246, 247, .66); text-align: left; color: #7c3b44; font-size: 11px; line-height: 1.65; }
+    .error.is-on { display: block; }
+    .error strong { display: block; margin-bottom: 3px; font-size: 12px; }
+    .error pre { margin: 8px 0 0; padding: 8px 9px; overflow: auto; border-radius: 9px; background: rgba(0,0,0,.04); color: #7b6070; font-size: 9px; white-space: pre-wrap; user-select: text; }
+    .retry { width: 100%; margin-top: 12px; padding: 12px 14px; border: 0; border-radius: 13px; background: #073f58; color: #eefcff; font: inherit; font-size: 12px; font-weight: 700; }
+    .version { margin-top: 16px; color: #7899ab; font-size: 9px; letter-spacing: .06em; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="logo" viewBox="0 0 92 92" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a6f6ff"/><stop offset="52%" stop-color="#52c9ff"/><stop offset="100%" stop-color="#3c8cff"/></linearGradient></defs>
+      <rect width="92" height="92" rx="27" fill="#062c3e"/>
+      <path d="M8 48c10-17 19-17 29 0s19 17 29 0 13-13 18-8" fill="none" stroke="url(#g)" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M12 65c8-10 17-10 25 0s16 10 25 0 11-10 19-6" fill="none" stroke="rgba(125,229,255,.4)" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="66" cy="26" r="6.6" fill="#f4fdff"/>
+    </svg>
+    <h1 class="brand">听潮</h1>
+    <p class="sub">TIDEMUSIC · MOBILE</p>
+    <p class="eyebrow">YOUR TIDE · ON THIS PHONE</p>
+    <h2 style="margin:0;font-size:30px;letter-spacing:-.035em;">正在启动你的听潮</h2>
+    <p class="lead">手机里的小海正在醒来。第一次打开会多等几秒，之后会快一些。</p>
+    <div class="bar"><i></i></div>
+    <p class="status" id="status">正在打开手机里的音乐库<span class="dots"><i></i><i></i><i></i></span></p>
+    <div class="note">所有歌单、账号、听歌数据和登录凭据都留在这台手机。<br />不需要电脑，也不需要同一个 Wi‑Fi。</div>
+    <div class="error" id="error" role="alert">
+      <strong>启动没有成功</strong>
+      <span id="errorText">手机里的小海还没醒来。请点“再试一次”；如果还不行，退出并重新打开听潮。</span>
+      <pre id="diag"></pre>
+      <button class="retry" id="retry" type="button">再试一次</button>
+    </div>
+    <p class="version">v2.4.01 · 独立手机版</p>
+  </main>
+  <script>
+    (function () {
+      var PORT = 45800;
+      var HEALTH = 'http://127.0.0.1:' + PORT + '/api/health';
+      var statusEl = document.getElementById('status');
+      var errorEl = document.getElementById('error');
+      var errorText = document.getElementById('errorText');
+      var diag = document.getElementById('diag');
+      var retry = document.getElementById('retry');
+      var started = Date.now();
+      var tries = 0;
+      var stopped = false;
+      var timer = null;
+      var lines = ['正在打开手机里的音乐库', '正在唤醒小潮', '正在整理你的歌单', '马上就好'];
+      var li = 0;
+      var copyTimer = setInterval(function () {
+        if (stopped) return;
+        li = (li + 1) % lines.length;
+        statusEl.firstChild.nodeValue = lines[li];
+      }, 1900);
+
+      function fail(message) {
+        if (stopped) return;
+        stopped = true;
+        clearInterval(copyTimer);
+        statusEl.textContent = '启动失败';
+        errorText.textContent = message || '手机里的小海还没醒来。请点“再试一次”；如果还不行，退出并重新打开听潮。';
+        diag.textContent = 'health: ' + HEALTH + '\nattempts: ' + tries + '\nelapsed: ' + ((Date.now() - started) / 1000).toFixed(1) + 's\norigin: ' + location.origin + '\nuserAgent: ' + navigator.userAgent;
+        errorEl.classList.add('is-on');
+        retry.disabled = false;
+      }
+
+      function poll() {
+        if (stopped) return;
+        tries++;
+        var ctrl = null;
+        try { ctrl = new AbortController(); } catch (e) {}
+        var timeout = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} }, 1800);
+        fetch(HEALTH + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) {
+            clearTimeout(timeout);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .then(function (j) {
+            if (!j || !j.ok) throw new Error('bad health');
+            clearInterval(copyTimer);
+            statusEl.textContent = '就绪 · 即将进入今日想听';
+            stopped = true;
+            location.replace('/mobile.html');
+          })
+          .catch(function () {
+            clearTimeout(timeout);
+            var elapsed = Date.now() - started;
+            if (elapsed > 70000) {
+              fail('等了 70 秒还没起来。请点“再试一次”；如果还不行，退出并重新打开听潮。');
+              return;
+            }
+            timer = setTimeout(poll, tries < 5 ? 500 : 900);
+          });
+      }
+
+      retry.addEventListener('click', function () {
+        retry.disabled = true;
+        errorEl.classList.remove('is-on');
+        stopped = false;
+        tries = 0;
+        started = Date.now();
+        statusEl.textContent = '再试一次…';
+        poll();
+      });
+
+      poll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+# --- secrets / local credentials (never commit) ---
+.tidemusic-ai-config.json
+.tidemusic-custom-api.json
+.auth-state/
+auth.json
+*.secret
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+local.properties
+.env
+.env.*
+
+# --- local runtime / caches ---
+.tidemusic-webview2/
+.tidemusic-node-cache/
+.tidemusic-temp/
+.dotnet/
+downloads/
+native.log
+*.log
+*.tmp
+*.bak
+
+# --- dependencies / build output ---
+node_modules/
+mobile-app/node_modules/
+dist/
+release/
+tools/
+scratch/
+windows/bin/
+windows/obj/
+mobile-app/android/.gradle/
+mobile-app/android/build/
+mobile-app/android/app/build/
+mobile-app/android/capacitor-cordova-android-plugins/build/
+mobile-app/android/capacitor-cordova-android-plugins/.gradle/
+mobile-app/android/app/src/main/assets/public/
+mobile-app/android-cap7-backup/
+
+# The generated www site is mostly copied from dist; keep only the static landing page.
+mobile-app/www/*
+!mobile-app/www/index.html
+
+# stray tool folders created by the host
+%SystemDrive%/
+-/
+.tidemusic-render-mode.json

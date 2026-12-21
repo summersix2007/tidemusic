@@ -1,0 +1,21 @@
+{
+  "id": "/mobile.html",
+  "name": "听潮 TideMusic · 手机版",
+  "short_name": "听潮",
+  "description": "听潮 TideMusic 手机版：今日想听、每日推荐、双源搜索、歌单、歌词可视化与听歌数据。",
+  "start_url": "/mobile.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#d7effc",
+  "theme_color": "#d7effc",
+  "lang": "zh-CN",
+  "categories": ["music"],
+  "icons": [
+    { "src": "/tide-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/tide-icon-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "/tide-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/tide-icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}

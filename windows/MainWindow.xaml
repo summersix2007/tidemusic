@@ -1,0 +1,24 @@
+<Window x:Class="TideMusic.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+        Title="听潮 TideMusic"
+        Width="1440" Height="920" MinWidth="1120" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#DDEEFA"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True">
+    <Grid ClipToBounds="True">
+        <wfi:WindowsFormsHost x:Name="WebHost" />
+
+        <Grid x:Name="LoadingLayer" Background="#E7F5FD">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="听潮" FontSize="58" FontWeight="Bold" Foreground="#0B3A52" HorizontalAlignment="Center" />
+                <TextBlock Text="TIDEMUSIC" FontSize="11" Foreground="#4A8099" HorizontalAlignment="Center" Margin="0,-4,0,24" />
+                <TextBlock x:Name="LoadingText" Text="正在把海风接进来…" FontSize="13" Foreground="#37697F" HorizontalAlignment="Center" Margin="0,0,0,14" />
+                <ProgressBar IsIndeterminate="True" Width="220" Height="4" BorderThickness="0"
+                             Foreground="#139BCE" Background="#B8DCEC" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

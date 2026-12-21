@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#d7effc" />
+    <meta name="color-scheme" content="light" />
+    <meta name="application-name" content="听潮 TideMusic" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="听潮" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/tide-icon-192.png" />
+    <link rel="apple-touch-icon" href="/tide-icon-192.png" />
+    <link rel="manifest" href="/mobile.webmanifest" />
+    <title>听潮 TideMusic · 手机版</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Standalone Android: page stays on Capacitor's local origin, API is embedded Node.
+      if (location.hostname === 'localhost' && !location.port) window.__TIDE_API_BASE__ = 'http://127.0.0.1:45800';
+      try {
+        var ta = JSON.parse(localStorage.getItem('tide.appearance.v2') || 'null');
+        if (ta && ta.theme) document.documentElement.dataset.theme = ta.theme;
+      } catch (e) {}
+    </script>
+    <script type="module" src="/src/mobile-main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "听潮 TideMusic",
+  "short_name": "听潮",
+  "description": "网易云音乐 + QQ 音乐双源播放，本地聆听 Agent 为你生成心动歌单。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#04131f",
+  "theme_color": "#071823",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "/tide-icon-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "/tide-icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}
