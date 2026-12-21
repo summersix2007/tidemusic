@@ -923,6 +923,101 @@ async function startServer(opts = {}) {
     res.json({ ok: true, query: q, count: items.length, sample: items.map(t => ({ title: t.title, artistText: t.artistText, nativeId: t.nativeId })), message: items.length ? `连接成功，返回 ${items.length} 首样例` : '连接成功，但没有识别到歌曲列表（检查返回 JSON 是否包含 items/data/result）' });
   }));
 
+  // ---- free / open music sources (tidemusic-sdk) -----------------------------
+  // Audius and Openverse need no key. Jamendo needs the user's own free
+  // client_id; none of these credentials are embedded in the app.
+  // Openverse is opt-in because some networks (including the build machine's)
+  // cannot reach it and it would otherwise slow every "all" search down.
+  const FREE_SOURCE_NAMES = ['audius', 'openverse', 'jamendo'];
+  const FREE_SOURCES_FILE = pickWritableAiConfig([
+    path.join(dataDir, 'free-sources.json'),
+    path.join(PROJECT_ROOT, '.tidemusic-free-sources.json'),
+  ]);
+  function normalizeFreeConfig(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    return {
+      audius: r.audius !== false,
+      openverse: r.openverse === true,
+      jamendoClientId: typeof r.jamendoClientId === 'string' ? r.jamendoClientId.trim().slice(0, 220) : '',
+    };
+  }
+  function loadFreeConfig() { return normalizeFreeConfig(safeJsonFile(FREE_SOURCES_FILE, {})); }
+  function saveFreeConfig(cfg) { atomicWrite(FREE_SOURCES_FILE, JSON.stringify(cfg, null, 2)); }
+  function freeEnabledSources(cfg) {
+    const out = [];
+    if (cfg.audius) out.push('audius');
+    if (cfg.openverse) out.push('openverse');
+    if (cfg.jamendoClientId) out.push('jamendo');
+    return out;
+  }
+  function publicFreeConfig(cfg) {
+    return {
+      ok: true,
+      audius: cfg.audius,
+      openverse: cfg.openverse,
+      jamendoClientId: cfg.jamendoClientId,
+      jamendoReady: !!cfg.jamendoClientId,
+      enabled: freeEnabledSources(cfg),
+    };
+  }
+  let freeSdkPromise = null;
+  function loadFreeSdk() {
+    if (!freeSdkPromise) {
+      freeSdkPromise = import('tidemusic-sdk').catch((e) => {
+        freeSdkPromise = null;
+        throw e;
+      });
+    }
+    return freeSdkPromise;
+  }
+  function makeFreeClient(sdk, cfg) {
+    return new sdk.TideMusicClient({
+      appName: 'TideMusic',
+      jamendoClientId: cfg.jamendoClientId || '',
+      timeoutMs: 12000,
+    });
+  }
+  async function freeSearch(q, page, limit, cfg, sourcesOverride) {
+    const sources = sourcesOverride && sourcesOverride.length ? sourcesOverride : freeEnabledSources(cfg);
+    if (!sources.length) return { items: [], warnings: [] };
+    const sdk = await loadFreeSdk();
+    const got = await makeFreeClient(sdk, cfg).search(q, { sources, limit, page, timeoutMs: 12000 });
+    return {
+      items: got.items || [],
+      warnings: (got.warnings || []).map(w => ({ source: w.source, error: w.message || String(w) })),
+    };
+  }
+  app.get('/api/free/config', (req, res) => res.json(publicFreeConfig(loadFreeConfig())));
+  app.post('/api/free/config', (req, res) => {
+    try {
+      const b = req.body || {};
+      const cur = loadFreeConfig();
+      if (typeof b.audius === 'boolean') cur.audius = b.audius;
+      if (typeof b.openverse === 'boolean') cur.openverse = b.openverse;
+      if (typeof b.jamendoClientId === 'string') cur.jamendoClientId = b.jamendoClientId.trim().slice(0, 220);
+      saveFreeConfig(cur);
+      res.json(publicFreeConfig(cur));
+    } catch (e) {
+      res.status(400).json({ ok: false, error: '免费音乐源配置无效：' + errMsg(e) });
+    }
+  });
+  app.post('/api/free/test', wrap(async (req, res) => {
+    const cfg = loadFreeConfig();
+    if (!freeEnabledSources(cfg).length) throw new Error('还没有启用任何免费音乐源');
+    const q = String((req.body && req.body.q) || 'lofi').trim().slice(0, 80) || 'lofi';
+    const got = await freeSearch(q, 1, 3, cfg);
+    res.json({
+      ok: true,
+      query: q,
+      count: got.items.length,
+      sample: got.items.slice(0, 3).map(t => ({ title: t.title, artistText: t.artistText, source: t.source })),
+      warnings: got.warnings,
+      message: got.items.length
+        ? `免费源连接成功，返回 ${got.items.length} 首样例`
+        : (got.warnings.length ? `接口已响应，但没有可用结果：${got.warnings.map(w => `${w.source}: ${w.error}`).join('；')}` : '连接成功，但没有返回歌曲'),
+    });
+  }));
+
   // ---- local music downloads (managed folder; no browser download UI) --------
   const _localOs = require('node:os');
   let localMusicDirMemo = '';
@@ -1534,7 +1629,7 @@ async function startServer(opts = {}) {
     const page = Math.max(1, Number(req.query.page) || 1);
     if (!q) return res.json({ ok: true, items: [], warnings: [] });
     const tasks = [];
-    let neItems = [], qqItems = [], customItems = [];
+    let neItems = [], qqItems = [], customItems = [], freeItems = [], freeWarnings = [];
     if (src === 'all' || src === 'netease') {
       const offset = (page - 1) * limit;
       tasks.push((async () => {
@@ -1570,8 +1665,27 @@ async function startServer(opts = {}) {
         catch (e) { return { source: 'custom', error: errMsg(e) }; }
       })());
     }
-    const warnings = (await Promise.all(tasks)).filter(Boolean);
-    const items = src === 'qq' ? qqItems : (src === 'netease' ? neItems : (src === 'custom' ? customItems : [...neItems, ...qqItems, ...customItems]));
+    if (src === 'all' || src === 'free' || FREE_SOURCE_NAMES.includes(src)) {
+      tasks.push((async () => {
+        try {
+          const cfg = loadFreeConfig();
+          const chosen = FREE_SOURCE_NAMES.includes(src) ? [src] : freeEnabledSources(cfg);
+          if (!chosen.length) return;
+          const got = await freeSearch(q, page, limit, cfg, chosen);
+          freeItems = got.items || [];
+          freeWarnings = got.warnings || [];
+        } catch (e) {
+          return { source: 'free', error: errMsg(e) };
+        }
+      })());
+    }
+    const warnings = (await Promise.all(tasks)).filter(Boolean).concat(freeWarnings);
+    let items;
+    if (src === 'qq') items = qqItems;
+    else if (src === 'netease') items = neItems;
+    else if (src === 'custom') items = customItems;
+    else if (src === 'free' || FREE_SOURCE_NAMES.includes(src)) items = freeItems;
+    else items = [...neItems, ...qqItems, ...customItems, ...freeItems];
     res.json({ ok: true, items, warnings });
   }));
 
@@ -1740,6 +1854,9 @@ async function startServer(opts = {}) {
     const offset = Math.max(0, Number(req.query.offset) || 0);
     const limit = Math.min(30, Math.max(1, Number(req.query.limit) || 20));
     if (!id) return res.status(400).json({ ok: false, error: '缺少歌曲 id' });
+    if (FREE_SOURCE_NAMES.includes(source)) {
+      return res.json({ ok: true, source, id, sort, offset, limit, total: 0, more: false, comments: [] });
+    }
     if (source === 'netease') {
       const cookie = auth.netease.cookie || '';
       if (sort === 'new') {
@@ -1868,6 +1985,32 @@ async function startServer(opts = {}) {
     if (!id) return res.status(400).json({ ok: false, error: '缺少歌曲 id' });
     const requestedLevel = String(req.query.level || 'lossless').toLowerCase();
     try {
+      if (FREE_SOURCE_NAMES.includes(source)) {
+        try {
+          let candidate = String(req.query.u || '').trim();
+          if (!candidate && source === 'audius') {
+            const sdk = await loadFreeSdk();
+            const got = await makeFreeClient(sdk, loadFreeConfig()).getStreamUrl({ source, nativeId: id });
+            candidate = (got && got.url) || '';
+          }
+          if (!candidate) {
+            return res.json({
+              ok: false,
+              unavailable: true,
+              error: '需要重新搜索这首歌后再点播放（免费源没有保存的播放链接）。',
+            });
+          }
+          const parsed = new URL(candidate);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('unsupported audio URL');
+          return res.json({
+            ok: true, source, url: parsed.href,
+            type: source === 'audius' ? 'audio/mpeg' : '',
+            br: 0, level: requestedLevel, quality: '免费', fee: 0,
+          });
+        } catch (e) {
+          return res.status(502).json({ ok: false, error: '免费源取播放链接失败：' + errMsg(e) });
+        }
+      }
       if (source === 'custom') {
         try {
           const c = await customSongUrl(id, requestedLevel);
@@ -1963,6 +2106,9 @@ async function startServer(opts = {}) {
   app.get('/api/lyric', wrap(async (req, res) => {
     const source = String(req.query.source || '');
     const id = String(req.query.id || '');
+    if (FREE_SOURCE_NAMES.includes(source)) {
+      return res.json({ ok: true, lrc: '', translated: '', warning: '免费音乐源暂不提供歌词' });
+    }
     if (source === 'custom') {
       try {
         const got = await customLyric(id);

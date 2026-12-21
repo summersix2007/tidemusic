@@ -1,6 +1,6 @@
 {
   "name": "tidemusic",
-  "version": "2.4.01",
+  "version": "2.5.0",
   "private": true,
   "description": "听潮 Tide Music — a sea-blue dual-source music player with a local taste agent",
   "main": "electron/main.js",
@@ -22,7 +22,8 @@
     "lucide-react": "^1.94.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tidemusic-sdk": "github:summersix2007/tidemusic-sdk#40dd3ac67692498215a32ca542553de9b5e1ae4e"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",

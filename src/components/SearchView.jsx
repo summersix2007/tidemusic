@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Play, Heart, Music2, Disc3, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { TrackRow, EmptyState, Spinner } from './common';
+import { isFreeSource, sourceLabel } from '../lib/format';
 
 export default function SearchView({
   searchState, onPlayTracks, onToggleFavorite, favoriteIds,
@@ -12,9 +13,21 @@ export default function SearchView({
 
   useEffect(() => { setFilter('all'); }, [q]);
 
-  const neCount = useMemo(() => items.filter(t => t.source === 'netease').length, [items]);
-  const qqCount = useMemo(() => items.filter(t => t.source === 'qq').length, [items]);
-  const customCount = useMemo(() => items.filter(t => t.source === 'custom').length, [items]);
+  const counts = useMemo(() => {
+    const map = {};
+    for (const t of items) {
+      const src = t.source || '';
+      map[src] = (map[src] || 0) + 1;
+    }
+    return map;
+  }, [items]);
+  const neCount = counts.netease || 0;
+  const qqCount = counts.qq || 0;
+  const customCount = counts.custom || 0;
+  const freeCount = (counts.audius || 0) + (counts.openverse || 0) + (counts.jamendo || 0);
+  const freeFilterSources = [
+    ['audius', 'Audius'], ['openverse', 'Openverse'], ['jamendo', 'Jamendo'],
+  ].filter(([id]) => counts[id] > 0);
   const filtered = filter === 'all' ? items : items.filter(t => t.source === filter);
   const filterTracks = filtered;
   const artists = useMemo(() => {
@@ -34,13 +47,14 @@ export default function SearchView({
     }
     return [...map.values()].sort((a, b) => b.count - a.count).slice(0, 8);
   }, [items]);
-  const artistFiltered = (filter === 'all' ? artists : artists.filter(a => a.source === filter)).filter(a => a.source !== 'custom');
+  const artistFiltered = (filter === 'all' ? artists : artists.filter(a => a.source === filter))
+    .filter(a => a.source !== 'custom' && !isFreeSource(a.source));
 
   return (
     <div className="view search-view">
       <div className="page-heading">
         <div>
-          <div className="eyebrow"><span className="eyebrow-pulse" /> DUAL SEARCH · 双源搜索</div>
+          <div className="eyebrow"><span className="eyebrow-pulse" /> MULTI SEARCH · 多源搜索</div>
           <h1>搜一搜<em>“{q || '…'}”</em></h1>
         </div>
         {!loading && searched && (
@@ -49,6 +63,7 @@ export default function SearchView({
             <span className="summary-ne"><i /> 网易云 {neCount}</span>
             <span className="summary-qq"><i /> QQ 音乐 {qqCount}</span>
             {customCount > 0 && <span className="summary-custom"><i /> 自接 API {customCount}</span>}
+            {freeCount > 0 && <span className="summary-free" title="Audius / Openverse / Jamendo"><i /> 免费源 {freeCount}</span>}
           </div>
         )}
       </div>
@@ -79,6 +94,11 @@ export default function SearchView({
               <i className="legend-dot custom" /> 自接 API <b>{customCount}</b>
             </button>
           )}
+          {freeFilterSources.map(([id, label]) => (
+            <button key={id} type="button" className={filter === id ? 'is-active' : ''} onClick={() => setFilter(id)}>
+              <i className={`legend-dot ${id}`} /> {label} <b>{counts[id] || 0}</b>
+            </button>
+          ))}
         </div>
         {filtered.length > 0 && (
           <button type="button" className="text-btn" onClick={() => onPlayTracks(filterTracks, 0)}>
@@ -91,8 +111,8 @@ export default function SearchView({
         <div className="search-loading">
           <Spinner size={26} />
           <div>
-            <h3>同时问网易云和 QQ 音乐…</h3>
-            <p>两边各自出发，看看谁会先带回你想要的歌。</p>
+            <h3>同时向多个音乐源发起搜索…</h3>
+            <p>各源各自出发，看看谁会先带回你想要的歌。</p>
           </div>
         </div>
       )}
@@ -123,7 +143,7 @@ export default function SearchView({
                 </span>
                 <span className="search-artist-copy">
                   <strong>{a.name}</strong>
-                  <small>{a.source === 'qq' ? 'QQ 音乐' : '网易云'} · {a.count} 首</small>
+                  <small>{sourceLabel(a.source)} · {a.count} 首</small>
                 </span>
               </button>
             ))}
@@ -132,7 +152,7 @@ export default function SearchView({
       )}
 
       {!loading && searched && items.length === 0 && (
-        <EmptyState icon="music" title="两边都没有找到这首歌">
+        <EmptyState icon="music" title="还没有找到这首歌">
           <span>换个关键词试试，比如只搜歌名或歌手；也可以检查一下网络后重新搜索。</span>
           <div style={{ marginTop: 16 }}>
             <button type="button" className="ghost-btn" onClick={() => onRetry && onRetry(q)}>重搜一次</button>
@@ -161,7 +181,7 @@ export default function SearchView({
               />
             ))}
           </div>
-          <div className="search-footnote"><Sparkles size={13} /> 搜索来自网易云、QQ 音乐与你启用的自接 API；VIP / 版权限制以各自账号权限为准。</div>
+          <div className="search-footnote"><Sparkles size={13} /> 搜索来自网易云、QQ 音乐、Audius / Openverse / Jamendo 与你启用的自接 API；VIP / 版权限制以各自账号权限为准。</div>
         </>
       )}
 

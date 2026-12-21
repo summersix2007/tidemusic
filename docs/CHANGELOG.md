@@ -1,7 +1,19 @@
-# 听潮 TideMusic · v2.4.01「调音实验室版」
+# 听潮 TideMusic · 开发档案（至 v2.5.0）
 
 > 这是项目的完整开发档案与逐版本变更（旧 README，保留原样）。  
 > 面向使用者的项目介绍、截图和安装包入口见根目录 [README](../README.md)。
+
+## v2.5.0：免费源版（本次只重打包 Windows）
+
+- 新建独立 MIT 库 [tidemusic-sdk](https://github.com/summersix2007/tidemusic-sdk)：零依赖 Node ESM，`search / getStreamUrl / getLyrics`，Audius / Openverse / Jamendo + 自托管 TideMusic（网易云/QQ）适配器；本次以 GitHub 固定 commit 写进 `package.json` / `package-lock.json`。
+- 新增 server 免费源配置（`GET/POST /api/free/config`、`POST /api/free/test`）：`audius` 默认开、`openverse` 默认关（当前网络直连超时）、`jamendoClientId` 填了才启用；配置本机 JSON，首次可直接用，不写死在仓库。
+- `/api/search` 的 `all` 现在按配置并行加入免费源；`/api/song-url` 对 Audius/Openverse/Jamendo 用搜索结果的 `streamUrl`（作为 `u` 传入；Audius 无 u 时可由 SDK 现算），走现有 `/api/audio-proxy` Range 播放与下载；`/api/lyric` 返回空歌词、`/api/comments` 返回空列表，评论按钮/歌手卡对开放源隐藏（点歌手名只提示）。`openArtist` 守卫避免进入空歌手页。
+- UI：SearchView 多源文案、每个有结果的 free source 单独筛选按钮（Audius/Openverse/Jamendo）、免费源 summary 与来源 badge；新增「播放工具 → 免费源」配置面板（两个开关 + Jamendo client_id，保存/重读/测试）；移动端也同步源标签和降级。
+- 验证：`npm run build`；server `--check`；真实 API：`all` 搜 lofi 共 15（netease+qq+audius 各 5）→ Audius stream URL → `/api/song-url` 的带 u/不带 u 两条路径 → `/api/audio-proxy` Range 返回 206、audio/mpeg、1024 bytes；歌词/评论/歌手守卫正常。
+- UI 自动化：搜 lofi 返回 `全部 80 / 网易云 30 / QQ 20 / Audius 30`，Audius 筛选 30 行、badge 全为 Audius；点播后代理 206，播放按钮变暂停，无 error toast、无 pageerror；5 个 lab tabs、免费源面板默认值正确、无横向溢出、保存成功。
+- 边界：临时开 Openverse 10.5s 失败进 warning，Audius 仍返回 3 首样例；Jamendo 无效 id 报 `Invalid Client Id` warning；显式 `source=audius` 正常；恢复原配置。以上是实际结果。
+- 发布：生成的 Windows ZIP 在解压后的 fresh data 目录里再跑 API+UI smoke（health 2.5.0，确认子进程用 `runtime\node.exe` 和 stage 自己的 `server/standalone.cjs`）通过；**Android APK 没有重打，仍是 v2.4.01**。
+- 免费源不是 VIP 破解：网易云/QQ 仍按账号权益；Audius 的 license 逐首不同（可能是 All rights reserved）；Openverse 是 CC 聚合；Jamendo 是 CC 授权但需要免费 client_id。使用前确认每个源的许可。
 
 ## v2.4.01：播放工具（参数 EQ / 本地音乐 / 自接 API / 外观增强）
 

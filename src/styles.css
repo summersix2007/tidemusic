@@ -1351,6 +1351,15 @@ html[data-theme]:not([data-theme="sea"]) .ambient-orb { opacity: .16; filter: hu
 .source-badge.local { color: rgb(0, 67, 48); border-color: rgba(0, 100, 77, .22); background: rgba(139, 224, 194, .2); }
 .source-badge.local i { background: var(--aqua); }
 
+/* v2.5.0 · 免费音乐源 badge 与筛选点 */
+.source-badge.audius { color: rgb(4, 62, 76); border-color: rgba(15, 120, 140, .25); background: rgba(107, 210, 230, .18); }
+.source-badge.audius i, .legend-dot.audius { background: #1b9fb4; }
+.source-badge.openverse { color: rgb(82, 47, 5); border-color: rgba(180, 123, 30, .27); background: rgba(248, 211, 153, .22); }
+.source-badge.openverse i, .legend-dot.openverse { background: #d99238; }
+.source-badge.jamendo { color: rgb(75, 24, 69); border-color: rgba(160, 62, 146, .25); background: rgba(230, 167, 222, .2); }
+.source-badge.jamendo i, .legend-dot.jamendo { background: #b861a6; }
+.summary-free i { background: #1b9fb4; }
+
 /* v2.4.01 · PlayerBar 不再被第三列硬挤：按内容给宽，窄窗降级为图标，避免重叠 */
 .player-bar { grid-template-columns: minmax(210px, 1fr) minmax(300px, 1.15fr) auto; gap: 18px; }
 .pb-right { flex-wrap: nowrap; }

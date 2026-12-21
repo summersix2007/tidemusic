@@ -73,7 +73,9 @@ export const api = {
 
   logout: (source) => post(`/logout/${source}`),
 
-  songUrl: (track, level = 'lossless') => get(`/song-url?${qs({ source: track.source, id: track.nativeId || track.id, level })}`),
+  songUrl: (track, level = 'lossless') => get(`/song-url?${qs({
+    source: track.source, id: track.nativeId || track.id, level, u: track.streamUrl || undefined,
+  })}`),
 
   lyric: (track) => get(`/lyric?${qs({ source: track.source, id: track.nativeId || track.id })}`),
 
@@ -101,4 +103,8 @@ export const api = {
   customApiConfig: () => get('/custom-api/config'),
   customApiSave: (cfg) => post('/custom-api/config', cfg),
   customApiTest: (q) => post('/custom-api/test', { q }),
+
+  freeSourcesConfig: () => get('/free/config'),
+  freeSourcesSave: (cfg) => post('/free/config', cfg),
+  freeSourcesTest: (q) => post('/free/test', { q }),
 };

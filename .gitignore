@@ -1,6 +1,7 @@
 # --- secrets / local credentials (never commit) ---
 .tidemusic-ai-config.json
 .tidemusic-custom-api.json
+.tidemusic-free-sources.json
 .auth-state/
 auth.json
 *.secret

@@ -11,7 +11,7 @@ import { usePlayer } from '../hooks/usePlayer';
 import { DEFAULT_EQ, normalizeEq } from '../lib/audioFx';
 import { loadLyrics } from '../lib/lyricStore';
 import { parseLyrics, activeLyricIndex } from '../lib/lyrics';
-import { formatTime, qualityById, actualQualityLabel } from '../lib/format';
+import { formatTime, qualityById, actualQualityLabel, isFreeSource } from '../lib/format';
 import { usePersistentState, loadLocal, LIBRARY_KEY, emptyLibrary, normalizeLibrary } from '../lib/storage';
 import { buildTodayFeed, todayKey } from '../lib/today';
 import {
@@ -46,12 +46,20 @@ function Cover({ track, size = 'row' }) {
 }
 
 function sourceLabel(source) {
-  return source === 'qq' ? 'QQ' : source === 'netease' ? '网易云' : source === 'local' ? '本地' : source === 'custom' ? '自接 API' : '音乐';
+  if (source === 'qq') return 'QQ';
+  if (source === 'netease') return '网易云';
+  if (source === 'local') return '本地';
+  if (source === 'custom') return '自接 API';
+  if (source === 'audius') return 'Audius';
+  if (source === 'openverse') return 'Openverse';
+  if (source === 'jamendo') return 'Jamendo';
+  return '音乐';
 }
 
 function collectArtists(items = []) {
   const map = new Map();
   for (const t of items) {
+    if (isFreeSource(t.source)) continue;
     for (const a of (t.artists || [])) {
       const name = String(a.name || '').trim();
       if (!name) continue;
@@ -466,6 +474,7 @@ export default function MobileApp() {
   useEffect(() => {
     let alive = true;
     if (!current || !commentKey) { setCommentBadge(null); return undefined; }
+    if (isFreeSource(current.source)) { setCommentBadge({ key: commentKey, total: 0 }); return undefined; }
     if (current.source === 'qq' && !session?.sources?.qq?.connected) { setCommentBadge({ key: commentKey, total: 0 }); return undefined; }
     setCommentBadge(prev => (prev && prev.key === commentKey && prev.total > 0) ? prev : { key: commentKey, total: 0, loading: true });
     api.comments(current, 'hot', 0, 1).then(r => {
@@ -852,10 +861,10 @@ export default function MobileApp() {
                 <button type="button" className="m-search-history-clear" onClick={() => setSearchHistory([])}>清空</button>
               </div>
             )}
-            {searchState.loading && <div className="m-empty">正在穿过两边的曲库…</div>}
+            {searchState.loading && <div className="m-empty">正在穿过多源曲库…</div>}
             {searchState.done && searchState.error && <div className="m-empty">{searchState.error}</div>}
             {searchState.done && !searchState.loading && !searchState.error && (
-              <p className="m-result-note">为你找到 {searchState.items.length} 首 · 来自网易云与 QQ 音乐</p>
+              <p className="m-result-note">为你找到 {searchState.items.length} 首 · 来自网易云、QQ 与免费源</p>
             )}
             {searchState.done && !searchState.loading && !searchState.error && (searchState.artists || []).length > 0 && (
               <div className="m-artist-results">
@@ -870,7 +879,7 @@ export default function MobileApp() {
                         {a.cover ? <img src={a.cover} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <Music2 size={20} />}
                       </span>
                       <strong>{a.name}</strong>
-                      <small>{a.source === 'qq' ? 'QQ 音乐' : '网易云'} · {a.count} 首</small>
+                      <small>{sourceLabel(a.source)} · {a.count} 首</small>
                     </button>
                   ))}
                 </div>
@@ -989,17 +998,19 @@ export default function MobileApp() {
             <button type="button" className={`m-tool-btn ${sleepEndsAt ? 'is-active' : ''}`} onClick={() => setSleepOpen(v => !v)} aria-expanded={sleepOpen}>
               <Moon size={14} /> {activeSleepLabel}
             </button>
-            <button
-              type="button"
-              className="m-tool-btn m-comment-tool"
-              onClick={() => setCommentsOpen(true)}
-              aria-label={commentTotal > 0 ? `评论 ${commentTotal} 条${commentIsNew ? '，有新评论' : ''}` : '评论'}
-            >
-              <MessageCircle size={14} /> 评论
-              {commentTotal > 0 && (
-                <span className={`m-comment-badge ${commentIsNew ? 'is-new' : 'is-read'}`}>{commentTotal > 999 ? '999+' : commentTotal}</span>
-              )}
-            </button>
+            {!isFreeSource(current.source) && (
+              <button
+                type="button"
+                className="m-tool-btn m-comment-tool"
+                onClick={() => setCommentsOpen(true)}
+                aria-label={commentTotal > 0 ? `评论 ${commentTotal} 条${commentIsNew ? '，有新评论' : ''}` : '评论'}
+              >
+                <MessageCircle size={14} /> 评论
+                {commentTotal > 0 && (
+                  <span className={`m-comment-badge ${commentIsNew ? 'is-new' : 'is-read'}`}>{commentTotal > 999 ? '999+' : commentTotal}</span>
+                )}
+              </button>
+            )}
             <button type="button" className={`m-tool-btn ${favoriteIds.has(current.id) ? 'is-fav' : ''}`} onClick={() => toggleFavorite(current)} aria-pressed={favoriteIds.has(current.id)}>
               <Heart size={14} fill={favoriteIds.has(current.id) ? 'currentColor' : 'none'} /> {favoriteIds.has(current.id) ? '已喜欢' : '喜欢'}
             </button>

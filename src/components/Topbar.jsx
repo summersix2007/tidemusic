@@ -33,7 +33,7 @@ export default function Topbar({ query, onChange, onSubmit, state, searching, av
           ref={inputRef}
           value={query}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="搜遍网易云和 QQ 音乐：歌名、歌手、专辑…"
+          placeholder="搜遍网易云、QQ 与免费音乐源：歌名、歌手、专辑…"
           aria-label="搜索歌曲"
           spellCheck={false}
           autoComplete="off"

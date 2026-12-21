@@ -4,7 +4,7 @@ import {
   Volume2, VolumeX, Heart, AudioLines, Disc3, ChevronDown, ScrollText, Check, PictureInPicture2, Moon, MessageCircle, ListMusic,
 } from 'lucide-react';
 import { Cover, SourceBadge } from './common';
-import { formatTime, trackSubLine, QUALITY_OPTIONS, qualityById, actualQualityLabel } from '../lib/format';
+import { formatTime, trackSubLine, QUALITY_OPTIONS, qualityById, actualQualityLabel, isFreeSource } from '../lib/format';
 
 export default function PlayerBar({
   player, isFavorite, onToggleFavorite, quality, onQualityChange, onOpenLyrics,
@@ -144,7 +144,7 @@ export default function PlayerBar({
             <Heart size={18} fill={isFavorite ? 'currentColor' : 'none'} />
           </button>
         )}
-        {currentTrack && onOpenComments && (
+        {currentTrack && onOpenComments && !isFreeSource(currentTrack.source) && (
           <button
             type="button"
             className="icon-btn pb-comment"

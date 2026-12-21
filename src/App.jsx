@@ -26,7 +26,7 @@ import SplashScreen from './mobile/SplashScreen';
 import { DEFAULT_APPEARANCE, lyricFontInfo, normalizeAppearance } from './mobile/appearance';
 import { usePlayer } from './hooks/usePlayer';
 import { DEFAULT_EQ, normalizeEq } from './lib/audioFx';
-import { qualityById } from './lib/format';
+import { qualityById, isFreeSource } from './lib/format';
 import { loadLyrics } from './lib/lyricStore';
 import { parseLyrics, activeLyricIndex } from './lib/lyrics';
 import { normalizeStats, recordListen, recordPlay } from './lib/stats';
@@ -497,6 +497,7 @@ export default function App() {
 
   const openArtist = useCallback((artist, source) => {
     if (!artist || !artist.name) return;
+    if (isFreeSource(source)) { notify('这个免费源暂不支持歌手详情页。', 'info'); return; }
     setArtistReturnView(prev => (view === 'artist' ? prev : view));
     setView('artist');
     loadArtist(artist.name, source || '', artist.id || '');

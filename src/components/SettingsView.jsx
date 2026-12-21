@@ -620,7 +620,7 @@ export default function SettingsView({
       <section className="settings-card about-card">
         <div className="settings-card-head">
           <div className="settings-icon"><Info size={20} /></div>
-          <div><h2>关于听潮 TideMusic</h2><p>一款本地优先的双源音乐播放器 · v2.4.01「调音实验室版」</p></div>
+          <div><h2>关于听潮 TideMusic</h2><p>一款本地优先的多源音乐播放器 · v2.5.0「免费源版」</p></div>
         </div>
         <p className="about-text">
           听潮把网易云音乐和 QQ 音乐的歌放在同一个播放队列里，同时保留各自的来源标签与权益规则。

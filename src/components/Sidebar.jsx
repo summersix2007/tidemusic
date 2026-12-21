@@ -71,7 +71,7 @@ export default function Sidebar({ view, onNavigate, state, onLogin, onLogout, fa
     { id: 'today', label: '今日想听', sub: 'Daily picks', icon: Compass },
     { id: 'explore', label: '自由探索', sub: 'Free drift · buoys', icon: Sparkles, accent: true },
     { id: 'library', label: '我的歌单', sub: 'Your collections', icon: LibraryBig },
-    { id: 'lab', label: '播放工具', sub: 'EQ · local · API', icon: SlidersHorizontal },
+    { id: 'lab', label: '播放工具', sub: 'EQ · local · free · API', icon: SlidersHorizontal },
     { id: 'stats', label: '听歌数据', sub: 'Listening report', icon: BarChart3 },
   ];
   return (
@@ -135,7 +135,7 @@ export default function Sidebar({ view, onNavigate, state, onLogin, onLogout, fa
         <button type="button" className={`side-small-link ${view === 'settings' ? 'is-active' : ''}`} onClick={() => onNavigate('settings')}>
           <Settings2 size={15} /> 设置与隐私
         </button>
-          <span className="side-version">v2.4.01 · 调音实验室版</span>
+              <span className="side-version">v2.5.0 · 免费源版</span>
       </div>
     </aside>
   );

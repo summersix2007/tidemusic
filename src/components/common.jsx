@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Heart, Play, Pause, Music2, Waves, CloudOff, Check, Plus } from 'lucide-react';
-import { formatDuration, sourceLabel } from '../lib/format';
+import { formatDuration, sourceLabel, sourceShort } from '../lib/format';
 
 export function SourceBadge({ source, mini = false }) {
-  const label = source === 'netease' ? '网易云' : source === 'qq' ? 'QQ 音乐' : source === 'local' ? '本地' : source === 'custom' ? '自接 API' : '音乐';
+  const label = sourceShort(source) || '音乐';
   return (
     <span className={`source-badge ${source} ${mini ? 'is-mini' : ''}`} title={sourceLabel(source)}>
       <i aria-hidden="true" />

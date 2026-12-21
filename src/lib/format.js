@@ -10,12 +10,32 @@ export function formatDuration(ms) {
   return formatTime((Number(ms) || 0) / 1000);
 }
 
+export const FREE_SOURCES = ['audius', 'openverse', 'jamendo'];
+
+export function isFreeSource(source) {
+  return FREE_SOURCES.includes(source);
+}
+
 export function sourceLabel(source) {
-  return source === 'netease' ? '网易云音乐' : source === 'qq' ? 'QQ 音乐' : source === 'local' ? '本地音乐' : source === 'custom' ? '自接 API' : '音乐';
+  if (source === 'netease') return '网易云音乐';
+  if (source === 'qq') return 'QQ 音乐';
+  if (source === 'local') return '本地音乐';
+  if (source === 'custom') return '自接 API';
+  if (source === 'audius') return 'Audius';
+  if (source === 'openverse') return 'Openverse';
+  if (source === 'jamendo') return 'Jamendo';
+  return '音乐';
 }
 
 export function sourceShort(source) {
-  return source === 'netease' ? '网易云' : source === 'qq' ? 'QQ 音乐' : source === 'local' ? '本地' : source === 'custom' ? '自接' : '';
+  if (source === 'netease') return '网易云';
+  if (source === 'qq') return 'QQ 音乐';
+  if (source === 'local') return '本地';
+  if (source === 'custom') return '自接';
+  if (source === 'audius') return 'Audius';
+  if (source === 'openverse') return 'Openverse';
+  if (source === 'jamendo') return 'Jamendo';
+  return '';
 }
 
 export function sourceHue(source) {

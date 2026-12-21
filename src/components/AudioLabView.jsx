@@ -18,6 +18,7 @@ import './audioLab.css';
 const TABS = [
   { id: 'eq', label: '均衡器', icon: SlidersHorizontal },
   { id: 'local', label: '本地音乐', icon: HardDrive },
+  { id: 'free', label: '免费源', icon: Sparkles },
   { id: 'api', label: '自接 API', icon: PlugZap },
   { id: 'look', label: '外观', icon: Palette },
 ];
@@ -240,6 +241,7 @@ export default function AudioLabView({
         </div>
       )}
 
+      {tab === 'free' && <FreeSourcePane notify={notify} />}
       {tab === 'api' && <CustomApiPane notify={notify} />}
 
       {tab === 'look' && (
@@ -393,6 +395,95 @@ function ParametricEqPanel({ eqn, commitEq }) {
 
 function HeartphonesIcon() { return <Headphones size={22} />; }
 
+function FreeSourcePane({ notify }) {
+  const [cfg, setCfg] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [testQ, setTestQ] = useState('lofi');
+  const [testing, setTesting] = useState(false);
+  const [testMsg, setTestMsg] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    api.freeSourcesConfig()
+      .then(r => { if (alive) setCfg(r); })
+      .catch(e => { if (alive) setLoadError(e.message || '读取免费源配置失败'); });
+    return () => { alive = false; };
+  }, []);
+
+  function patch(p) { setCfg(prev => ({ ...(prev || {}), ...p })); setMsg(null); }
+
+  async function save() {
+    if (!cfg || busy) return;
+    setBusy(true); setMsg(null);
+    try {
+      const r = await api.freeSourcesSave({
+        audius: !!cfg.audius,
+        openverse: !!cfg.openverse,
+        jamendoClientId: cfg.jamendoClientId || '',
+      });
+      setCfg(r);
+      const names = (r.enabled || []).map(id => id === 'audius' ? 'Audius' : id === 'openverse' ? 'Openverse' : 'Jamendo');
+      setMsg({ tone: 'success', text: names.length ? `已保存，已启用：${names.join(' / ')}。下一次搜索起参与“全部”搜索。` : '已保存；当前没有启用任何免费源。' });
+      notify && notify('免费音乐源配置已保存', 'success');
+    } catch (e) {
+      setMsg({ tone: 'error', text: e.message || '保存失败' });
+    } finally { setBusy(false); }
+  }
+
+  async function runTest() {
+    if (testing) return;
+    setTesting(true); setTestMsg(null);
+    try {
+      const r = await api.freeSourcesTest(testQ);
+      const sample = r.sample && r.sample.length ? '：' + r.sample.map(x => `${x.title} — ${x.artistText}（${x.source}）`).join(' / ') : '';
+      const warnings = r.warnings && r.warnings.length ? '；' + r.warnings.map(w => `${w.source}: ${w.error}`).join('；') : '';
+      setTestMsg({ tone: (r.warnings && r.warnings.length) || !r.count ? 'error' : 'success', text: `${r.message || '测试完成'}${sample}${warnings}` });
+    } catch (e) {
+      setTestMsg({ tone: 'error', text: e.message || '测试失败' });
+    } finally { setTesting(false); }
+  }
+
+  if (loadError) return <div className="lab-pane"><div className="lab-card"><div className="lab-note lab-note-warn"><AlertTriangle size={15} /><span>{loadError}</span></div></div></div>;
+  if (!cfg) return <div className="lab-pane"><div className="lab-card"><div className="lab-loading"><Loader2 size={16} /> 正在读取配置…</div></div></div>;
+  const hasSource = !!cfg.audius || !!cfg.openverse || !!(cfg.jamendoClientId || '').trim();
+
+  return (
+    <div className="lab-pane">
+      <section className="lab-card">
+        <div className="lab-card-head">
+          <div>
+            <span className="lab-card-kicker">FREE &amp; OPEN SOURCES</span>
+            <h2>免费音乐源</h2>
+            <p>把 Audius、Openverse 和 Jamendo 接进搜索。Audius 无需 key；Openverse 是 CC 音频聚合；Jamendo 填上你自己的免费 client_id 后启用。</p>
+          </div>
+          <Sparkles size={22} />
+        </div>
+        <div className="lab-note"><AlertTriangle size={15} /><span><b>免费不等于 VIP 破解</b>：这些是各自独立的曲库。网易云 / QQ 的会员与版权限制不变；Audius 的许可见每首歌的 license（可能是 All rights reserved），Openverse 结果带 CC 许可，Jamendo 需要你的免费 client_id。</span></div>
+        <div className="lab-api-top">
+          <label className="lab-field lab-field-inline"><input type="checkbox" checked={!!cfg.audius} onChange={e => patch({ audius: e.target.checked })} /> <span>启用 Audius <em>（默认开 · 无需 key）</em></span></label>
+          <label className="lab-field lab-field-inline"><input type="checkbox" checked={!!cfg.openverse} onChange={e => patch({ openverse: e.target.checked })} /> <span>启用 Openverse <em>（CC 聚合 · 当前网络可能超时）</em></span></label>
+        </div>
+        <div className="lab-form-grid">
+          <label className="lab-field lab-span-2"><span>Jamendo client_id <em>留空不启用 · 在 devportal.jamendo.com 免费申请</em></span><input value={cfg.jamendoClientId || ''} onChange={e => patch({ jamendoClientId: e.target.value })} placeholder="粘贴免费 Client ID" spellCheck="false" autoComplete="off" /></label>
+        </div>
+        <p className="lab-hint">启用后，这些源会参与“全部”搜索；在搜索结果里可按 Audius / Openverse / Jamendo 单独筛选。Openverse 默认关闭，避免当前网络超时拖慢每次搜索。Jamendo 只有填了 client_id 才会启用。</p>
+        <div className="lab-inline-actions">
+          <button type="button" className="lab-btn lab-btn-primary" onClick={save} disabled={busy}>{busy ? <Loader2 size={14} /> : <Check size={14} />} 保存免费源配置</button>
+          <button type="button" className="lab-btn" onClick={async () => { try { setCfg(await api.freeSourcesConfig()); setMsg({ tone: 'success', text: '已重新读取配置。' }); } catch {} }}><RefreshCw size={13} /> 重读</button>
+        </div>
+        {msg && <div className={`lab-note ${msg.tone === 'error' ? 'lab-note-warn' : 'lab-note-ok'}`}><span>{msg.text}</span></div>}
+        <div className="lab-api-test">
+          <label className="lab-field lab-field-inline"><span>测试搜索词</span><input value={testQ} onChange={e => setTestQ(e.target.value)} /></label>
+          <button type="button" className="lab-btn" onClick={runTest} disabled={testing || !hasSource}>{testing ? <Loader2 size={13} /> : <PlugZap size={14} />} 测试已启用源</button>
+        </div>
+        {testMsg && <div className={`lab-note ${testMsg.tone === 'error' ? 'lab-note-warn' : 'lab-note-ok'}`}><span>{testMsg.text}</span></div>}
+      </section>
+    </div>
+  );
+}
+
 function CustomApiPane({ notify }) {
   const [cfg, setCfg] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -457,7 +548,7 @@ function CustomApiPane({ notify }) {
           </div>
           <Link2 size={22} />
         </div>
-        {!cfg.active && <div className="lab-note"><AlertTriangle size={15} /><span>还未启用。目前网易云、QQ 两源照常；启用后 <b>全部搜索</b>也会包含它。</span></div>}
+        {!cfg.active && <div className="lab-note"><AlertTriangle size={15} /><span>还未启用。其它已启用的源照常；启用后 <b>全部搜索</b>也会包含它。</span></div>}
         <div className="lab-api-top">
           <label className="lab-field lab-field-inline"><input type="checkbox" checked={!!cfg.enabled} onChange={e => patch({ enabled: e.target.checked })} /> <span>启用这个源（参与全部搜索）</span></label>
           <button type="button" className="lab-btn" onClick={fillNeteasePreset}><Sparkles size={13} /> 填入 NeteaseCloudMusicApi 路径</button>

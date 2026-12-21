@@ -131,7 +131,7 @@ export default function MobileSettings({
       {onOpenLab && (
         <button type="button" className="m-lab-entry" onClick={onOpenLab}>
           <span className="m-lab-entry-icon"><SlidersHorizontal size={18} /></span>
-          <span className="m-lab-entry-copy"><strong>播放工具</strong><small>均衡器 · 本地音乐 · 下载 · 自接 API · 歌词字体</small></span>
+          <span className="m-lab-entry-copy"><strong>播放工具</strong><small>均衡器 · 本地音乐 · 免费源 · 自接 API · 歌词字体</small></span>
           <ChevronRight size={16} />
         </button>
       )}
@@ -380,7 +380,7 @@ export default function MobileSettings({
       <div className="m-set-card">
         <div className="m-set-head">
           <span className="m-set-icon"><Info size={17} /></span>
-          <div><h3>关于听潮 TideMusic</h3><p>独立手机版 · v2.4.01「调音实验室版」</p></div>
+          <div><h3>关于听潮 TideMusic</h3><p>独立手机版 · v2.5.0「免费源版」</p></div>
         </div>
         <p className="m-set-note">内嵌 Node 24 手机运行时与完整后端，不需要电脑、不需要同一个 Wi‑Fi，也不需要配对链接。手机和电脑的听歌数据分开记录。首次打开会申请通知权限，用于通知栏 / 控制中心的媒体控制；拒绝不影响播放。</p>
       </div>
